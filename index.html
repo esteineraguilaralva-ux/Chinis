@@ -31,7 +31,7 @@
   </section>
 
   <header class="header-banner" id="headerBanner">
-    <h1>Para mi Goldita Preciosa</h1>
+    <h1>Nuestros Momentos que Compartimos</h1>
   </header>
 
   <main class="stage" id="stage"></main>
@@ -90,15 +90,14 @@
       "UN AMOR TAN HERMOSO.",
       "Me sacas piojos, eso me tranquiliza.",
       "Si Fuese una Ratita Con Falda me Seguirias AMANDO.",
-      "SABES, Yo juego con mi poni y la peino.",
-      "Sabes si lo nuestro no Funciona diria que me Equivoque de vida pero nunca de AMOR.",
-      "Imaginate yo con un Conejito, Dandole su comidita.",
-      "Nos Caseremos y Tendremos Hijitos uno como tu y una como yo.",
-      "CHINA Gracias por hacer que este año 2026 sea tan bonito."
+      "Contigo aprendí que el verdadero hogar no es un sitio, es una persona.",
+      "Si volviera a nacer, te elegiría a ti una y mil veces sin dudarlo.",
+      "Cada segundo a tu lado vale más que una eternidad lejos de ti.",
+      "Eres mi pensamiento favorito al despertar y mi último deseo al dormir.",
+      "Nuestro amor es mi historia favorita y apenas estamos escribiendo el comienzo."
     ];
 
-    // Texto dentro del Gran Corazón Final
-    const TEXTO_CORAZON_TITULO = "Te Amo un 8 al reves";
+    const TEXTO_CORAZON_TITULO = "Te Amo Infinitamente";
     const TEXTO_CORAZON_SUBTITULO = "Eres mi presente, mi 2027 y toda mi vida";
 
     const TIEMPO_CENTRO = 2000;
@@ -221,26 +220,37 @@
     function obtenerMedidas() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const esVertical = vw < 768 || vh > vw * 1.15;
 
-      const margenSuperior = 62;
-      const margenInferior = 66;
-      const margenLateral = Math.max(18, vw * 0.025);
-      const espacioX = Math.max(14, vw * 0.015);
-      const espacioY = Math.max(14, vh * 0.018);
+      const cols = esVertical ? 3 : 5;
+      const rows = esVertical ? 5 : 3;
 
-      const anchoUtil = vw - margenLateral * 2 - espacioX * 4;
-      const altoUtil = vh - margenSuperior - margenInferior - espacioY * 2;
+      const margenSuperior = esVertical ? 68 : 62;
+      const margenInferior = esVertical ? 84 : 66;
+      const margenLateral = Math.max(10, vw * 0.025);
+      const espacioX = Math.max(6, vw * 0.015);
+      const espacioY = Math.max(6, vh * (esVertical ? 0.01 : 0.018));
 
-      const anchoCol = anchoUtil / 5;
-      const altoFila = altoUtil / 3;
+      const anchoUtil = vw - margenLateral * 2 - espacioX * (cols - 1);
+      const altoUtil = vh - margenSuperior - margenInferior - espacioY * (rows - 1);
 
-      return { vw, vh, margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila };
+      const anchoCol = anchoUtil / cols;
+      const altoFila = altoUtil / rows;
+
+      return {
+        vw, vh, cols, rows, esVertical,
+        margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila
+      };
     }
 
     function aplicarPosicionCentro(card) {
-      const { vw, vh } = obtenerMedidas();
-      const bigW = card.esFoto ? Math.min(vw * 0.62, 620) : Math.min(vw * 0.66, 660);
-      const bigH = card.esFoto ? Math.min(vh * 0.70, 540) : Math.min(vh * 0.42, 320);
+      const { vw, vh, esVertical } = obtenerMedidas();
+      const bigW = card.esFoto
+        ? Math.min(vw * (esVertical ? 0.86 : 0.62), 620)
+        : Math.min(vw * (esVertical ? 0.9 : 0.66), 660);
+      const bigH = card.esFoto
+        ? Math.min(vh * (esVertical ? 0.58 : 0.70), 540)
+        : Math.min(vh * (esVertical ? 0.36 : 0.42), 320);
 
       card.style.left = `${(vw - bigW) / 2}px`;
       card.style.top = `${(vh - bigH) / 2}px`;
@@ -254,8 +264,18 @@
     }
 
     function aplicarPosicionCelda(card) {
-      const { margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila } = obtenerMedidas();
-      const { col, row, rot } = card.celda;
+      const { cols, esVertical, margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila } = obtenerMedidas();
+      const indexGlobal = tarjetas.indexOf(card);
+
+      let col, row;
+      if (esVertical) {
+        const slot = indexGlobal >= 0 ? indexGlobal : 0;
+        col = slot % cols;
+        row = Math.floor(slot / cols);
+      } else {
+        col = card.celda.col;
+        row = card.celda.row;
+      }
 
       const w = anchoCol;
       const h = altoFila;
@@ -266,7 +286,7 @@
       card.style.top = `${y}px`;
       card.style.width = `${w}px`;
       card.style.height = `${h}px`;
-      card.style.transform = `rotate(${rot}deg)`;
+      card.style.transform = `rotate(${card.celda.rot * (esVertical ? 0.6 : 1)}deg)`;
       card.style.opacity = "1";
       card.style.zIndex = "15";
       card.classList.remove("is-center");

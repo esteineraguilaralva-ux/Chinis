@@ -502,3 +502,71 @@ body {
   min-width: 72px;
   text-align: center;
 }
+
+@media (max-width: 768px), (orientation: portrait) and (max-width: 900px) {
+  .header-banner h1 {
+    font-size: clamp(1.55rem, 6.2vw, 2.2rem);
+  }
+
+  .quote-card {
+    padding: 6px 6px;
+    border-radius: 10px;
+  }
+
+  .quote-badge {
+    font-size: 0.68rem;
+    margin-bottom: 2px;
+  }
+
+  .quote-card .quote-text {
+    font-size: clamp(0.56rem, 2.15vw, 0.72rem);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+
+  .photo-card {
+    padding: 4px;
+    border-radius: 9px;
+  }
+
+  .finale-heart-box {
+    width: min(82vw, 320px);
+  }
+
+  .finale-heart-content h2 {
+    font-size: clamp(1.55rem, 7vw, 2.25rem);
+  }
+
+  .finale-heart-content p {
+    font-size: clamp(0.72rem, 3.2vw, 0.92rem);
+  }
+
+  .finale-close {
+    top: 8%;
+    right: 10%;
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+  }
+
+  .controls-bar {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 16px);
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .btn {
+    padding: 4px 8px;
+    font-size: 0.68rem;
+  }
+
+  .progress-wrap {
+    width: 56px;
+  }
+
+  .status-label {
+    min-width: 54px;
+    font-size: 0.66rem;
+  }
+}
