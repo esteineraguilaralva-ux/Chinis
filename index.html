@@ -107,49 +107,51 @@
       SECUENCIA.push({ tipo: "frase", texto: FRASES[i * 2 + 1], indexFrase: i * 2 + 1 });
     }
 
-    // Escritorio / horizontal: 5 columnas x 3 filas (frases arriba/abajo, fotos al centro)
-    const CELDAS_FOTOS = [
-      { col: 0, row: 1, rot: -1.5 },
-      { col: 1, row: 1, rot: 1.4 },
-      { col: 2, row: 1, rot: -1.0 },
-      { col: 3, row: 1, rot: 1.4 },
-      { col: 4, row: 1, rot: -1.5 }
+    const TEMAS_FRASES = ["tema-rubi", "tema-rosa", "tema-vino", "tema-coral"];
+
+    // Coordenadas relativas (x, y en fracción del área útil; rot en grados)
+    // 5 fotos formando un corazón al ubicarse
+    const CORAZON_FOTOS_MOVIL = [
+      { x: 0.23, y: 0.31, w: 0.24, h: 0.145, rot: -12 }, // Lóbulo izquierdo
+      { x: 0.53, y: 0.31, w: 0.24, h: 0.145, rot: 12 },  // Lóbulo derecho
+      { x: 0.11, y: 0.48, w: 0.24, h: 0.145, rot: -6 },  // Flanco izquierdo
+      { x: 0.65, y: 0.48, w: 0.24, h: 0.145, rot: 6 },   // Flanco derecho
+      { x: 0.38, y: 0.65, w: 0.24, h: 0.145, rot: 0 }    // Punta inferior
     ];
 
-    const CELDAS_FRASES = [
-      { col: 0, row: 0, rot: 1.2, tema: "tema-rubi" },
-      { col: 1, row: 0, rot: -1.0, tema: "tema-rosa" },
-      { col: 2, row: 0, rot: 0.9, tema: "tema-vino" },
-      { col: 3, row: 0, rot: -1.1, tema: "tema-coral" },
-      { col: 4, row: 0, rot: 1.2, tema: "tema-rubi" },
-      { col: 0, row: 2, rot: -1.1, tema: "tema-coral" },
-      { col: 1, row: 2, rot: 1.1, tema: "tema-vino" },
-      { col: 2, row: 2, rot: -0.9, tema: "tema-rosa" },
-      { col: 3, row: 2, rot: 1.1, tema: "tema-rubi" },
-      { col: 4, row: 2, rot: -1.2, tema: "tema-vino" }
+    // 10 frases en las esquinas y bordes rodeando el corazón
+    const ESQUINAS_FRASES_MOVIL = [
+      { x: 0.02, y: 0.01, w: 0.31, h: 0.125, rot: -3 },  // Esquina sup. izq.
+      { x: 0.345, y: 0.01, w: 0.31, h: 0.115, rot: 0 },  // Centro superior
+      { x: 0.67, y: 0.01, w: 0.31, h: 0.125, rot: 3 },   // Esquina sup. der.
+      { x: 0.02, y: 0.155, w: 0.30, h: 0.125, rot: -2 }, // Borde sup. izq.
+      { x: 0.68, y: 0.155, w: 0.30, h: 0.125, rot: 2 },  // Borde sup. der.
+      { x: 0.02, y: 0.66, w: 0.30, h: 0.12, rot: -2 },   // Borde inf. izq.
+      { x: 0.68, y: 0.66, w: 0.30, h: 0.12, rot: 2 },    // Borde inf. der.
+      { x: 0.02, y: 0.805, w: 0.31, h: 0.135, rot: -3 }, // Esquina inf. izq.
+      { x: 0.345, y: 0.82, w: 0.31, h: 0.12, rot: 0 },   // Centro inferior
+      { x: 0.67, y: 0.805, w: 0.31, h: 0.135, rot: 3 }   // Esquina inf. der.
     ];
 
-    // Teléfono vertical 9:16: 3 columnas x 5 filas
-    // Filas 0-1: 6 frases | Fila 2: 3 fotos | Fila 3: 2 fotos + 1 frase | Fila 4: 3 frases
-    const SLOTS_MOVIL_FOTOS = [
-      { col: 0, row: 2, rot: -1.0 },
-      { col: 1, row: 2, rot: 0.8 },
-      { col: 2, row: 2, rot: -1.0 },
-      { col: 0, row: 3, rot: 0.9 },
-      { col: 1, row: 3, rot: -0.8 }
+    const CORAZON_FOTOS_ESCRITORIO = [
+      { x: 0.33, y: 0.24, w: 0.145, h: 0.22, rot: -11 },
+      { x: 0.525, y: 0.24, w: 0.145, h: 0.22, rot: 11 },
+      { x: 0.24, y: 0.46, w: 0.145, h: 0.22, rot: -5 },
+      { x: 0.615, y: 0.46, w: 0.145, h: 0.22, rot: 5 },
+      { x: 0.4275, y: 0.66, w: 0.145, h: 0.22, rot: 0 }
     ];
 
-    const SLOTS_MOVIL_FRASES = [
-      { col: 0, row: 0, rot: 0.7 },
-      { col: 1, row: 0, rot: -0.7 },
-      { col: 2, row: 0, rot: 0.7 },
-      { col: 0, row: 1, rot: -0.7 },
-      { col: 1, row: 1, rot: 0.7 },
-      { col: 2, row: 1, rot: -0.7 },
-      { col: 2, row: 3, rot: 0.7 },
-      { col: 0, row: 4, rot: -0.7 },
-      { col: 1, row: 4, rot: 0.7 },
-      { col: 2, row: 4, rot: -0.7 }
+    const ESQUINAS_FRASES_ESCRITORIO = [
+      { x: 0.02, y: 0.02, w: 0.19, h: 0.21, rot: -2.5 },
+      { x: 0.27, y: 0.01, w: 0.21, h: 0.17, rot: -1 },
+      { x: 0.52, y: 0.01, w: 0.21, h: 0.17, rot: 1 },
+      { x: 0.79, y: 0.02, w: 0.19, h: 0.21, rot: 2.5 },
+      { x: 0.02, y: 0.36, w: 0.18, h: 0.22, rot: -1.5 },
+      { x: 0.80, y: 0.36, w: 0.18, h: 0.22, rot: 1.5 },
+      { x: 0.02, y: 0.72, w: 0.19, h: 0.22, rot: -2 },
+      { x: 0.23, y: 0.80, w: 0.17, h: 0.17, rot: -1 },
+      { x: 0.60, y: 0.80, w: 0.17, h: 0.17, rot: 1 },
+      { x: 0.79, y: 0.72, w: 0.19, h: 0.22, rot: 2 }
     ];
 
     const introGate = document.getElementById("introGate");
@@ -207,19 +209,19 @@
               <img src="${item.url}" alt="Recuerdo ${item.indexFoto + 1}">
             </div>
           `;
-          card.celda = CELDAS_FOTOS[item.indexFoto];
-          card.celdaMovil = SLOTS_MOVIL_FOTOS[item.indexFoto];
           card.esFoto = true;
+          card.slotMovil = CORAZON_FOTOS_MOVIL[item.indexFoto];
+          card.slotEscritorio = CORAZON_FOTOS_ESCRITORIO[item.indexFoto];
         } else {
-          const info = CELDAS_FRASES[item.indexFrase];
-          card.classList.add("quote-card", info.tema);
+          const tema = TEMAS_FRASES[item.indexFrase % TEMAS_FRASES.length];
+          card.classList.add("quote-card", tema);
           card.innerHTML = `
             <div class="quote-badge">❤</div>
             <div class="quote-text">“${item.texto}”</div>
           `;
-          card.celda = info;
-          card.celdaMovil = SLOTS_MOVIL_FRASES[item.indexFrase];
           card.esFoto = false;
+          card.slotMovil = ESQUINAS_FRASES_MOVIL[item.indexFrase];
+          card.slotEscritorio = ESQUINAS_FRASES_ESCRITORIO[item.indexFrase];
         }
 
         card.addEventListener("click", (e) => {
@@ -245,25 +247,12 @@
       const vh = window.innerHeight;
       const esVertical = vw < 768 || vh > vw * 1.15;
 
-      const cols = esVertical ? 3 : 5;
-      const rows = esVertical ? 5 : 3;
+      const margenSuperior = esVertical ? 50 : 58;
+      const margenInferior = esVertical ? 88 : 66;
+      const anchoArea = vw;
+      const altoArea = Math.max(240, vh - margenSuperior - margenInferior);
 
-      const margenSuperior = esVertical ? 54 : 62;
-      const margenInferior = esVertical ? 86 : 66;
-      const margenLateral = esVertical ? 8 : Math.max(18, vw * 0.025);
-      const espacioX = esVertical ? 6 : Math.max(14, vw * 0.015);
-      const espacioY = esVertical ? 6 : Math.max(14, vh * 0.018);
-
-      const anchoUtil = vw - margenLateral * 2 - espacioX * (cols - 1);
-      const altoUtil = vh - margenSuperior - margenInferior - espacioY * (rows - 1);
-
-      const anchoCol = anchoUtil / cols;
-      const altoFila = altoUtil / rows;
-
-      return {
-        vw, vh, cols, rows, esVertical,
-        margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila
-      };
+      return { vw, vh, esVertical, margenSuperior, anchoArea, altoArea };
     }
 
     function aplicarPosicionCentro(card) {
@@ -287,13 +276,13 @@
     }
 
     function aplicarPosicionCelda(card) {
-      const { esVertical, margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila } = obtenerMedidas();
-      const slot = esVertical ? card.celdaMovil : card.celda;
+      const { esVertical, margenSuperior, anchoArea, altoArea } = obtenerMedidas();
+      const slot = esVertical ? card.slotMovil : card.slotEscritorio;
 
-      const w = anchoCol;
-      const h = altoFila;
-      const x = margenLateral + slot.col * (anchoCol + espacioX);
-      const y = margenSuperior + slot.row * (altoFila + espacioY);
+      const x = slot.x * anchoArea;
+      const y = margenSuperior + slot.y * altoArea;
+      const w = slot.w * anchoArea;
+      const h = slot.h * altoArea;
 
       card.style.left = `${x}px`;
       card.style.top = `${y}px`;
@@ -301,7 +290,7 @@
       card.style.height = `${h}px`;
       card.style.transform = `rotate(${slot.rot}deg)`;
       card.style.opacity = "1";
-      card.style.zIndex = "15";
+      card.style.zIndex = card.esFoto ? "22" : "14";
       card.classList.remove("is-center");
       card.classList.add("is-docked");
     }

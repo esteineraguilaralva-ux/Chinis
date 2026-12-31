@@ -112,9 +112,7 @@ body {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.gate-btn:hover {
-  transform: scale(1.06);
-}
+.gate-btn:hover { transform: scale(1.06); }
 
 .newyear-banner {
   position: fixed;
@@ -206,21 +204,21 @@ body {
   position: absolute;
   opacity: 0;
   transition:
-    left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.45s ease,
     box-shadow 0.35s ease;
 }
 
 .photo-card {
   background: #ffffff;
-  padding: 6px;
+  padding: 5px;
   border-radius: 12px;
   border: 2px solid #ffd88a;
-  box-shadow: 0 10px 24px rgba(95, 0, 20, 0.45), 0 0 14px rgba(255, 220, 150, 0.35);
+  box-shadow: 0 12px 26px rgba(95, 0, 20, 0.48), 0 0 16px rgba(255, 220, 150, 0.42);
   display: flex;
 }
 
@@ -228,7 +226,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #ffeef2;
 }
 
@@ -242,8 +240,8 @@ body {
 
 .quote-card {
   border-radius: 14px;
-  padding: 10px 12px;
-  border: 1.5px solid rgba(255, 230, 180, 0.8);
+  padding: 8px 10px;
+  border: 1.5px solid rgba(255, 230, 180, 0.85);
   box-shadow: 0 10px 22px rgba(95, 0, 20, 0.42);
   display: flex;
   flex-direction: column;
@@ -259,17 +257,17 @@ body {
 .tema-coral { background: linear-gradient(145deg, #f2385a, #b80d33); }
 
 .quote-badge {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #ffe39f;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   flex-shrink: 0;
 }
 
 .quote-card .quote-text {
   font-family: 'Playfair Display', serif;
   font-style: italic;
-  font-size: clamp(0.72rem, 0.92vw, 0.88rem);
-  line-height: 1.28;
+  font-size: clamp(0.68rem, 0.88vw, 0.84rem);
+  line-height: 1.24;
   color: #ffffff;
   overflow-wrap: anywhere;
 }
@@ -301,8 +299,8 @@ body {
 .memory-card.is-docked { cursor: pointer; }
 
 .memory-card.is-docked:hover {
-  z-index: 40 !important;
-  transform: rotate(0deg) scale(1.06) !important;
+  z-index: 45 !important;
+  transform: rotate(0deg) scale(1.1) !important;
 }
 
 .finale-heart-wrap {
@@ -450,41 +448,33 @@ body {
 }
 
 @media (max-width: 768px), (orientation: portrait) and (max-width: 900px) {
-  .header-banner h1 {
-    font-size: clamp(1.35rem, 5.8vw, 1.95rem);
-  }
+  .header-banner h1 { font-size: clamp(1.35rem, 5.8vw, 1.95rem); }
 
   .quote-card {
-    padding: 5px 5px;
+    padding: 4px 5px;
     border-radius: 9px;
   }
 
   .quote-badge {
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     margin-bottom: 1px;
   }
 
   .quote-card .quote-text {
-    font-size: clamp(0.5rem, 2.05vw, 0.68rem);
-    line-height: 1.12;
+    font-size: clamp(0.49rem, 1.95vw, 0.65rem);
+    line-height: 1.1;
   }
 
   .photo-card {
     padding: 3px;
-    border-radius: 8px;
+    border-radius: 10px;
   }
 
-  .finale-heart-box {
-    width: min(86vw, 340px);
-  }
+  .finale-heart-box { width: min(86vw, 340px); }
 
-  .finale-heart-content h2 {
-    font-size: clamp(1.45rem, 6.8vw, 2.15rem);
-  }
+  .finale-heart-content h2 { font-size: clamp(1.45rem, 6.8vw, 2.15rem); }
 
-  .finale-heart-content p {
-    font-size: clamp(0.7rem, 3.1vw, 0.9rem);
-  }
+  .finale-heart-content p { font-size: clamp(0.7rem, 3.1vw, 0.9rem); }
 
   .finale-close {
     top: 6%;
@@ -501,17 +491,9 @@ body {
     gap: 6px 8px;
   }
 
-  .btn {
-    padding: 4px 9px;
-    font-size: 0.68rem;
-  }
+  .btn { padding: 4px 9px; font-size: 0.68rem; }
 
-  .progress-wrap {
-    width: 68px;
-  }
+  .progress-wrap { width: 68px; }
 
-  .status-label {
-    min-width: 56px;
-    font-size: 0.66rem;
-  }
+  .status-label { min-width: 56px; font-size: 0.66rem; }
 }
