@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Para Mi Goldita</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -73,9 +73,6 @@
   </div>
 
   <script>
-    // ==============================================================
-    // PERSONALIZA AQUÍ TUS 5 FOTOS, TUS 10 FRASES Y EL TEXTO FINAL
-    // ==============================================================
     const FOTOS = [
       "elementos/imagen1.jpeg",
       "elementos/imagen2.jpeg",
@@ -110,6 +107,7 @@
       SECUENCIA.push({ tipo: "frase", texto: FRASES[i * 2 + 1], indexFrase: i * 2 + 1 });
     }
 
+    // Escritorio / horizontal: 5 columnas x 3 filas (frases arriba/abajo, fotos al centro)
     const CELDAS_FOTOS = [
       { col: 0, row: 1, rot: -1.5 },
       { col: 1, row: 1, rot: 1.4 },
@@ -129,6 +127,29 @@
       { col: 2, row: 2, rot: -0.9, tema: "tema-rosa" },
       { col: 3, row: 2, rot: 1.1, tema: "tema-rubi" },
       { col: 4, row: 2, rot: -1.2, tema: "tema-vino" }
+    ];
+
+    // Teléfono vertical 9:16: 3 columnas x 5 filas
+    // Filas 0-1: 6 frases | Fila 2: 3 fotos | Fila 3: 2 fotos + 1 frase | Fila 4: 3 frases
+    const SLOTS_MOVIL_FOTOS = [
+      { col: 0, row: 2, rot: -1.0 },
+      { col: 1, row: 2, rot: 0.8 },
+      { col: 2, row: 2, rot: -1.0 },
+      { col: 0, row: 3, rot: 0.9 },
+      { col: 1, row: 3, rot: -0.8 }
+    ];
+
+    const SLOTS_MOVIL_FRASES = [
+      { col: 0, row: 0, rot: 0.7 },
+      { col: 1, row: 0, rot: -0.7 },
+      { col: 2, row: 0, rot: 0.7 },
+      { col: 0, row: 1, rot: -0.7 },
+      { col: 1, row: 1, rot: 0.7 },
+      { col: 2, row: 1, rot: -0.7 },
+      { col: 2, row: 3, rot: 0.7 },
+      { col: 0, row: 4, rot: -0.7 },
+      { col: 1, row: 4, rot: 0.7 },
+      { col: 2, row: 4, rot: -0.7 }
     ];
 
     const introGate = document.getElementById("introGate");
@@ -187,6 +208,7 @@
             </div>
           `;
           card.celda = CELDAS_FOTOS[item.indexFoto];
+          card.celdaMovil = SLOTS_MOVIL_FOTOS[item.indexFoto];
           card.esFoto = true;
         } else {
           const info = CELDAS_FRASES[item.indexFrase];
@@ -196,6 +218,7 @@
             <div class="quote-text">“${item.texto}”</div>
           `;
           card.celda = info;
+          card.celdaMovil = SLOTS_MOVIL_FRASES[item.indexFrase];
           card.esFoto = false;
         }
 
@@ -225,11 +248,11 @@
       const cols = esVertical ? 3 : 5;
       const rows = esVertical ? 5 : 3;
 
-      const margenSuperior = esVertical ? 68 : 62;
-      const margenInferior = esVertical ? 84 : 66;
-      const margenLateral = Math.max(10, vw * 0.025);
-      const espacioX = Math.max(6, vw * 0.015);
-      const espacioY = Math.max(6, vh * (esVertical ? 0.01 : 0.018));
+      const margenSuperior = esVertical ? 54 : 62;
+      const margenInferior = esVertical ? 86 : 66;
+      const margenLateral = esVertical ? 8 : Math.max(18, vw * 0.025);
+      const espacioX = esVertical ? 6 : Math.max(14, vw * 0.015);
+      const espacioY = esVertical ? 6 : Math.max(14, vh * 0.018);
 
       const anchoUtil = vw - margenLateral * 2 - espacioX * (cols - 1);
       const altoUtil = vh - margenSuperior - margenInferior - espacioY * (rows - 1);
@@ -246,11 +269,11 @@
     function aplicarPosicionCentro(card) {
       const { vw, vh, esVertical } = obtenerMedidas();
       const bigW = card.esFoto
-        ? Math.min(vw * (esVertical ? 0.86 : 0.62), 620)
+        ? Math.min(vw * (esVertical ? 0.88 : 0.62), 620)
         : Math.min(vw * (esVertical ? 0.9 : 0.66), 660);
       const bigH = card.esFoto
-        ? Math.min(vh * (esVertical ? 0.58 : 0.70), 540)
-        : Math.min(vh * (esVertical ? 0.36 : 0.42), 320);
+        ? Math.min(vh * (esVertical ? 0.56 : 0.70), 540)
+        : Math.min(vh * (esVertical ? 0.34 : 0.42), 320);
 
       card.style.left = `${(vw - bigW) / 2}px`;
       card.style.top = `${(vh - bigH) / 2}px`;
@@ -264,29 +287,19 @@
     }
 
     function aplicarPosicionCelda(card) {
-      const { cols, esVertical, margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila } = obtenerMedidas();
-      const indexGlobal = tarjetas.indexOf(card);
-
-      let col, row;
-      if (esVertical) {
-        const slot = indexGlobal >= 0 ? indexGlobal : 0;
-        col = slot % cols;
-        row = Math.floor(slot / cols);
-      } else {
-        col = card.celda.col;
-        row = card.celda.row;
-      }
+      const { esVertical, margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila } = obtenerMedidas();
+      const slot = esVertical ? card.celdaMovil : card.celda;
 
       const w = anchoCol;
       const h = altoFila;
-      const x = margenLateral + col * (anchoCol + espacioX);
-      const y = margenSuperior + row * (altoFila + espacioY);
+      const x = margenLateral + slot.col * (anchoCol + espacioX);
+      const y = margenSuperior + slot.row * (altoFila + espacioY);
 
       card.style.left = `${x}px`;
       card.style.top = `${y}px`;
       card.style.width = `${w}px`;
       card.style.height = `${h}px`;
-      card.style.transform = `rotate(${card.celda.rot * (esVertical ? 0.6 : 1)}deg)`;
+      card.style.transform = `rotate(${slot.rot}deg)`;
       card.style.opacity = "1";
       card.style.zIndex = "15";
       card.classList.remove("is-center");
