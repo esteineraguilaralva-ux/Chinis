@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Mi Goldita</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <audio id="bgMusic" src="elementos/musica.mp3" loop preload="auto"></audio>
+
+  <div class="ambient-glow"></div>
+  <div class="hearts-layer" id="heartsLayer"></div>
+
+  <!-- Pantalla inicial romántica -->
+  <section class="intro-gate" id="introGate" aria-label="Bienvenida">
+    <div class="gate-card">
+      <div class="gate-heart">❤</div>
+      <p class="gate-eyebrow">Chinis quiero que veas esto</p>
+      <button class="gate-btn" id="btnOpenGift" type="button">Presiona aquí amor</button>
+    </div>
+  </section>
+
+  <!-- Mensaje efímero de Año Nuevo (desaparece al terminar y no va al tablero) -->
+  <section class="newyear-banner" id="newYearBanner" aria-live="polite">
+    <div class="newyear-pair" id="newYearPair">
+      <h2 class="newyear-title">¡Feliz Año Nuevo!</h2>
+      <p class="newyear-question">¿quieres ser mi 2027?</p>
+    </div>
+  </section>
+
+  <header class="header-banner" id="headerBanner">
+    <h1>Para mi Goldita Preciosa</h1>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <!-- Gran Corazón Final con texto romántico -->
+  <section class="finale-heart-wrap" id="finaleHeartWrap" aria-live="polite">
+    <div class="finale-heart-box" id="finaleHeartBox">
+      <button class="finale-close" id="btnCloseFinale" type="button" title="Ver muro de recuerdos">×</button>
+      <svg class="big-heart-svg" viewBox="0 0 512 465" aria-hidden="true">
+        <defs>
+          <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff4d79" />
+            <stop offset="50%" stop-color="#e60039" />
+            <stop offset="100%" stop-color="#990026" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M256 448 C256 448 24 304 24 148 C24 72 84 16 156 16 C202 16 238 40 256 72 C274 40 310 16 356 16 C428 16 488 72 488 148 C488 304 256 448 256 448 Z"
+          fill="url(#heartGrad)"
+          stroke="#ffe08a"
+          stroke-width="10"
+        />
+      </svg>
+      <div class="finale-heart-content">
+        <h2 id="finaleTitle"></h2>
+        <p id="finaleSubtitle"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls-bar" id="controlsBar">
+    <button class="btn" id="btnPause" type="button">Pausar</button>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="status-label" id="statusLabel">1 / 15</span>
+    <button class="btn" id="btnMusic" type="button">Música: OFF</button>
+    <button class="btn" id="btnRestart" type="button">Repetir</button>
+  </div>
+
+  <script>
+    // ==============================================================
+    // PERSONALIZA AQUÍ TUS 5 FOTOS, TUS 10 FRASES Y EL TEXTO FINAL
+    // ==============================================================
+    const FOTOS = [
+      "elementos/imagen1.jpeg",
+      "elementos/imagen2.jpeg",
+      "elementos/imagen3.jpeg",
+      "elementos/imagen4.jpeg",
+      "elementos/imagen5.jpeg"
+    ];
+
+    const FRASES = [
+      "No dejes que nadie duerma en su pecho porque eso solo lo hago yo tu china.",
+      "Mañana ya.",
+      "UN AMOR TAN HERMOSO.",
+      "Me sacas piojos, eso me tranquiliza.",
+      "Si Fuese una Ratita Con Falda me Seguirias AMANDO.",
+      "SABES, Yo juego con mi poni y la peino.",
+      "Sabes si lo nuestro no Funciona diria que me Equivoque de vida pero nunca de AMOR.",
+      "Imaginate yo con un Conejito, Dandole su comidita.",
+      "Nos Caseremos y Tendremos Hijitos uno como tu y una como yo.",
+      "CHINA Gracias por hacer que este año 2026 sea tan bonito."
+    ];
+
+    // Texto dentro del Gran Corazón Final
+    const TEXTO_CORAZON_TITULO = "Te Amo un 8 al reves";
+    const TEXTO_CORAZON_SUBTITULO = "Eres mi presente, mi 2027 y toda mi vida";
+
+    const TIEMPO_CENTRO = 2000;
+    const TIEMPO_AÑO_NUEVO = 3200;
+
+    const SECUENCIA = [];
+    for (let i = 0; i < 5; i++) {
+      SECUENCIA.push({ tipo: "foto", url: FOTOS[i], indexFoto: i });
+      SECUENCIA.push({ tipo: "frase", texto: FRASES[i * 2], indexFrase: i * 2 });
+      SECUENCIA.push({ tipo: "frase", texto: FRASES[i * 2 + 1], indexFrase: i * 2 + 1 });
+    }
+
+    const CELDAS_FOTOS = [
+      { col: 0, row: 1, rot: -1.5 },
+      { col: 1, row: 1, rot: 1.4 },
+      { col: 2, row: 1, rot: -1.0 },
+      { col: 3, row: 1, rot: 1.4 },
+      { col: 4, row: 1, rot: -1.5 }
+    ];
+
+    const CELDAS_FRASES = [
+      { col: 0, row: 0, rot: 1.2, tema: "tema-rubi" },
+      { col: 1, row: 0, rot: -1.0, tema: "tema-rosa" },
+      { col: 2, row: 0, rot: 0.9, tema: "tema-vino" },
+      { col: 3, row: 0, rot: -1.1, tema: "tema-coral" },
+      { col: 4, row: 0, rot: 1.2, tema: "tema-rubi" },
+      { col: 0, row: 2, rot: -1.1, tema: "tema-coral" },
+      { col: 1, row: 2, rot: 1.1, tema: "tema-vino" },
+      { col: 2, row: 2, rot: -0.9, tema: "tema-rosa" },
+      { col: 3, row: 2, rot: 1.1, tema: "tema-rubi" },
+      { col: 4, row: 2, rot: -1.2, tema: "tema-vino" }
+    ];
+
+    const introGate = document.getElementById("introGate");
+    const btnOpenGift = document.getElementById("btnOpenGift");
+    const newYearBanner = document.getElementById("newYearBanner");
+    const newYearPair = document.getElementById("newYearPair");
+    const stage = document.getElementById("stage");
+    const finaleHeartWrap = document.getElementById("finaleHeartWrap");
+    const finaleHeartBox = document.getElementById("finaleHeartBox");
+    const btnCloseFinale = document.getElementById("btnCloseFinale");
+    const progressFill = document.getElementById("progressFill");
+    const statusLabel = document.getElementById("statusLabel");
+    const btnPause = document.getElementById("btnPause");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnMusic = document.getElementById("btnMusic");
+    const bgMusic = document.getElementById("bgMusic");
+
+    document.getElementById("finaleTitle").textContent = TEXTO_CORAZON_TITULO;
+    document.getElementById("finaleSubtitle").textContent = TEXTO_CORAZON_SUBTITULO;
+
+    const tarjetas = [];
+    let pausado = false;
+    let musicaActiva = false;
+    let cicloEjecucionId = 0;
+    let tarjetaAmpliada = null;
+
+    function crearCorazones() {
+      const layer = document.getElementById("heartsLayer");
+      layer.innerHTML = "";
+      const simbolos = ["❤", "♥", "💕", "✨", "❣"];
+      for (let i = 0; i < 30; i++) {
+        const span = document.createElement("span");
+        span.className = "heart";
+        span.textContent = simbolos[i % simbolos.length];
+        span.style.left = (Math.random() * 100) + "vw";
+        span.style.fontSize = (14 + Math.random() * 20) + "px";
+        span.style.animationDuration = (7 + Math.random() * 8) + "s";
+        span.style.animationDelay = (-Math.random() * 10) + "s";
+        layer.appendChild(span);
+      }
+    }
+
+    function construirTarjetas() {
+      stage.innerHTML = "";
+      tarjetas.length = 0;
+
+      SECUENCIA.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "memory-card";
+
+        if (item.tipo === "foto") {
+          card.classList.add("photo-card");
+          card.innerHTML = `
+            <div class="img-box">
+              <img src="${item.url}" alt="Recuerdo ${item.indexFoto + 1}">
+            </div>
+          `;
+          card.celda = CELDAS_FOTOS[item.indexFoto];
+          card.esFoto = true;
+        } else {
+          const info = CELDAS_FRASES[item.indexFrase];
+          card.classList.add("quote-card", info.tema);
+          card.innerHTML = `
+            <div class="quote-badge">❤</div>
+            <div class="quote-text">“${item.texto}”</div>
+          `;
+          card.celda = info;
+          card.esFoto = false;
+        }
+
+        card.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (card.dataset.estado !== "docked") return;
+          if (tarjetaAmpliada === card) {
+            aplicarPosicionCelda(card);
+            tarjetaAmpliada = null;
+          } else {
+            if (tarjetaAmpliada) aplicarPosicionCelda(tarjetaAmpliada);
+            aplicarPosicionCentro(card);
+            tarjetaAmpliada = card;
+          }
+        });
+
+        stage.appendChild(card);
+        tarjetas.push(card);
+      });
+    }
+
+    function obtenerMedidas() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const margenSuperior = 62;
+      const margenInferior = 66;
+      const margenLateral = Math.max(18, vw * 0.025);
+      const espacioX = Math.max(14, vw * 0.015);
+      const espacioY = Math.max(14, vh * 0.018);
+
+      const anchoUtil = vw - margenLateral * 2 - espacioX * 4;
+      const altoUtil = vh - margenSuperior - margenInferior - espacioY * 2;
+
+      const anchoCol = anchoUtil / 5;
+      const altoFila = altoUtil / 3;
+
+      return { vw, vh, margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila };
+    }
+
+    function aplicarPosicionCentro(card) {
+      const { vw, vh } = obtenerMedidas();
+      const bigW = card.esFoto ? Math.min(vw * 0.62, 620) : Math.min(vw * 0.66, 660);
+      const bigH = card.esFoto ? Math.min(vh * 0.70, 540) : Math.min(vh * 0.42, 320);
+
+      card.style.left = `${(vw - bigW) / 2}px`;
+      card.style.top = `${(vh - bigH) / 2}px`;
+      card.style.width = `${bigW}px`;
+      card.style.height = `${bigH}px`;
+      card.style.transform = "rotate(0deg)";
+      card.style.opacity = "1";
+      card.style.zIndex = "100";
+      card.classList.add("is-center");
+      card.classList.remove("is-docked");
+    }
+
+    function aplicarPosicionCelda(card) {
+      const { margenSuperior, margenLateral, espacioX, espacioY, anchoCol, altoFila } = obtenerMedidas();
+      const { col, row, rot } = card.celda;
+
+      const w = anchoCol;
+      const h = altoFila;
+      const x = margenLateral + col * (anchoCol + espacioX);
+      const y = margenSuperior + row * (altoFila + espacioY);
+
+      card.style.left = `${x}px`;
+      card.style.top = `${y}px`;
+      card.style.width = `${w}px`;
+      card.style.height = `${h}px`;
+      card.style.transform = `rotate(${rot}deg)`;
+      card.style.opacity = "1";
+      card.style.zIndex = "15";
+      card.classList.remove("is-center");
+      card.classList.add("is-docked");
+    }
+
+    function esperarConPausa(ms, runId, onTick) {
+      return new Promise((resolve) => {
+        let acumulado = 0;
+        let previo = performance.now();
+
+        function paso(ahora) {
+          if (runId !== cicloEjecucionId) {
+            resolve(false);
+            return;
+          }
+
+          const delta = ahora - previo;
+          previo = ahora;
+
+          if (!pausado) {
+            acumulado += delta;
+            if (onTick) onTick(Math.min(1, acumulado / ms));
+            if (acumulado >= ms) {
+              resolve(true);
+              return;
+            }
+          }
+
+          requestAnimationFrame(paso);
+        }
+
+        requestAnimationFrame(paso);
+      });
+    }
+
+    function ocultarTarjetasAlInicio() {
+      const { vw, vh } = obtenerMedidas();
+      tarjetas.forEach((card) => {
+        card.dataset.estado = "hidden";
+        card.classList.remove("is-center", "is-docked");
+        card.style.transition = "none";
+        card.style.opacity = "0";
+        card.style.zIndex = "1";
+        card.style.left = `${vw / 2 - 40}px`;
+        card.style.top = `${vh / 2 - 40}px`;
+        card.style.width = "80px";
+        card.style.height = "80px";
+        card.style.transform = "scale(0.4)";
+      });
+      void stage.offsetHeight;
+      tarjetas.forEach((card) => {
+        card.style.transition = "";
+      });
+    }
+
+    function ocultarCorazonFinal() {
+      finaleHeartWrap.classList.remove("visible");
+      finaleHeartBox.classList.remove("animate-in");
+    }
+
+    function mostrarCorazonFinal() {
+      finaleHeartWrap.classList.add("visible");
+      void finaleHeartBox.offsetWidth;
+      finaleHeartBox.classList.add("animate-in");
+    }
+
+    async function mostrarIntroAñoNuevo(runId) {
+      newYearBanner.classList.remove("gone");
+      newYearPair.classList.remove("exit");
+      void newYearPair.offsetWidth;
+      newYearPair.classList.add("enter");
+
+      const completo = await esperarConPausa(TIEMPO_AÑO_NUEVO, runId);
+      if (!completo || runId !== cicloEjecucionId) return false;
+
+      newYearPair.classList.remove("enter");
+      newYearPair.classList.add("exit");
+
+      await esperarConPausa(650, runId);
+      if (runId !== cicloEjecucionId) return false;
+
+      newYearBanner.classList.add("gone");
+      newYearPair.classList.remove("exit");
+      return true;
+    }
+
+    async function ejecutarPresentacion({ incluirAñoNuevo = true } = {}) {
+      const runId = ++cicloEjecucionId;
+      pausado = false;
+      tarjetaAmpliada = null;
+      btnPause.textContent = "Pausar";
+      progressFill.style.width = "0%";
+      statusLabel.textContent = incluirAñoNuevo ? "2027 ❤" : `1 / ${tarjetas.length}`;
+
+      ocultarCorazonFinal();
+      ocultarTarjetasAlInicio();
+
+      if (incluirAñoNuevo) {
+        const ok = await mostrarIntroAñoNuevo(runId);
+        if (!ok || runId !== cicloEjecucionId) return;
+      } else {
+        newYearBanner.classList.add("gone");
+      }
+
+      for (let i = 0; i < tarjetas.length; i++) {
+        if (runId !== cicloEjecucionId) return;
+
+        const card = tarjetas[i];
+        card.dataset.estado = "center";
+        statusLabel.textContent = `${i + 1} / ${tarjetas.length}`;
+
+        aplicarPosicionCentro(card);
+
+        const completo = await esperarConPausa(TIEMPO_CENTRO, runId, (fraccion) => {
+          const totalPct = ((i + fraccion) / tarjetas.length) * 100;
+          progressFill.style.width = `${totalPct}%`;
+        });
+
+        if (!completo || runId !== cicloEjecucionId) return;
+
+        card.dataset.estado = "docked";
+        aplicarPosicionCelda(card);
+      }
+
+      progressFill.style.width = "100%";
+      statusLabel.textContent = "Completo ❤";
+      btnPause.textContent = "Listo";
+
+      const listo = await esperarConPausa(750, runId);
+      if (!listo || runId !== cicloEjecucionId) return;
+      mostrarCorazonFinal();
+    }
+
+    btnOpenGift.addEventListener("click", (e) => {
+      e.stopPropagation();
+      introGate.classList.add("hidden");
+
+      musicaActiva = true;
+      bgMusic.volume = 0.45;
+      bgMusic.play().then(() => {
+        btnMusic.textContent = "Música: ON";
+      }).catch(() => {
+        musicaActiva = false;
+        btnMusic.textContent = "Música: OFF";
+      });
+
+      ejecutarPresentacion({ incluirAñoNuevo: true });
+    });
+
+    btnCloseFinale.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ocultarCorazonFinal();
+    });
+
+    window.addEventListener("resize", () => {
+      tarjetas.forEach((card) => {
+        if (card.dataset.estado === "center" || card === tarjetaAmpliada) {
+          aplicarPosicionCentro(card);
+        } else if (card.dataset.estado === "docked") {
+          aplicarPosicionCelda(card);
+        }
+      });
+    });
+
+    document.addEventListener("click", () => {
+      if (tarjetaAmpliada) {
+        aplicarPosicionCelda(tarjetaAmpliada);
+        tarjetaAmpliada = null;
+      }
+    });
+
+    btnPause.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (btnPause.textContent === "Listo") return;
+      pausado = !pausado;
+      btnPause.textContent = pausado ? "Reanudar" : "Pausar";
+      if (pausado) {
+        bgMusic.pause();
+      } else if (musicaActiva) {
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    btnMusic.addEventListener("click", (e) => {
+      e.stopPropagation();
+      musicaActiva = !musicaActiva;
+      if (musicaActiva) {
+        bgMusic.volume = 0.45;
+        bgMusic.play().then(() => {
+          btnMusic.textContent = "Música: ON";
+        }).catch(() => {
+          musicaActiva = false;
+          btnMusic.textContent = "Música: OFF";
+        });
+      } else {
+        bgMusic.pause();
+        btnMusic.textContent = "Música: OFF";
+      }
+    });
+
+    btnRestart.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (musicaActiva) {
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+      ejecutarPresentacion({ incluirAñoNuevo: true });
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      crearCorazones();
+      construirTarjetas();
+      ocultarTarjetasAlInicio();
+    });
+  </script>
+</body>
+</html>
